@@ -1,0 +1,39 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model ScrapedPage {
+  id         Int      @id @default(autoincrement())
+  url        String   @unique
+  title      String
+  content    String
+  wordCount  Int
+  statusCode Int
+  scrapedAt  DateTime @default(now())
+  
+  // Relations
+  links      PageLink[]
+  
+  @@map("scraped_pages")
+}
+
+model PageLink {
+  id        Int    @id @default(autoincrement())
+  sourceUrl String
+  targetUrl String
+  linkText  String
+  scrapedAt DateTime @default(now())
+  
+  // Relations
+  sourcePage ScrapedPage @relation(fields: [sourceUrl], references: [url], onDelete: Cascade)
+  
+  @@map("page_links")
+}

@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title></title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            padding: 30px;
+        }
+
+        .scraper-section {
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .url-input {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .url-input:focus {
+            outline: none;
+            border-color: #4facfe;
+        }
+
+        .scrape-btn {
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .scrape-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .scrape-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #4facfe;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .result-section {
+            display: none;
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .result-title {
+            font-size: 1.4em;
+            color: #333;
+            margin: 0;
+        }
+
+        .result-stats {
+            display: flex;
+            gap: 20px;
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .summary-box {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #4facfe;
+            margin-bottom: 20px;
+        }
+
+        .summary-box h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .chat-section {
+            display: none;
+            background: white;
+            border-radius: 10px;
+            border: 1px solid #e1e5e9;
+            height: 500px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-header {
+            background: #f8f9fa;
+            padding: 15px 20px;
+            border-bottom: 1px solid #e1e5e9;
+            border-radius: 10px 10px 0 0;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            max-height: 350px;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            padding: 12px 16px;
+            border-radius: 18px;
+            max-width: 80%;
+            word-wrap: break-word;
+        }
+
+        .user-message {
+            background: #4facfe;
+            color: white;
+            margin-left: auto;
+            text-align: right;
+        }
+
+        .ai-message {
+            background: #f1f3f4;
+            color: #333;
+            margin-right: auto;
+        }
+
+        .chat-input-group {
+            display: flex;
+            padding: 15px 20px;
+            border-top: 1px solid #e1e5e9;
+            gap: 10px;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid #e1e5e9;
+            border-radius: 25px;
+            font-size: 14px;
+        }
+
+        .send-btn {
+            padding: 12px 20px;
+            background: #4facfe;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .send-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #c33;
+            margin: 15px 0;
+        }
+
+        @media (max-width: 768px) {
+            .input-group {
+                flex-direction: column;
+            }
+
+            .result-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .result-stats {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>AI Web Scraper</h1>
+            <p>Scrape any website and chat with AI about the content</p>
+        </div>
+
+        <div class="main-content">
+            <div class="scraper-section">
+                <div class="input-group">
+                    <input type="url" id="urlInput" class="url-input"
+                        placeholder="Enter website URL (e.g., https://example.com)" />
+                    <button id="scrapeBtn" class="scrape-btn">Scrape Website</button>
+                </div>
+
+                <div id="loading" class="loading" style="display: none;">
+                    <div class="spinner"></div>
+                    <p>Scraping website and generating AI summary...</p>
+                </div>
+
+                <div id="error" class="error" style="display: none;"></div>
+            </div>
+
+            <div id="resultSection" class="result-section">
+                <div class="result-header">
+                    <h2 id="resultTitle" class="result-title"></h2>
+                    <div class="result-stats">
+                        <span id="wordCount"></span>
+                        <span id="linksCount"></span>
+                    </div>
+                </div>
+
+                <div class="summary-box">
+                    <h3>🤖 AI Summary</h3>
+                    <p id="summary"></p>
+                </div>
+            </div>
+
+            <div id="chatSection" class="chat-section">
+                <div class="chat-header">
+                    <h3>💬 Chat with AI about this content</h3>
+                    <p style="font-size: 0.9em; color: #666; margin: 5px 0 0 0;">Ask questions about the scraped content
+                    </p>
+                </div>
+
+                <div id="chatMessages" class="chat-messages">
+                    <div class="message ai-message">
+                        Hi! I can answer questions about the content from the website you just scraped. What would you
+                        like to know?
+                    </div>
+                </div>
+
+                <div class="chat-input-group">
+                    <input type="text" id="chatInput" class="chat-input"
+                        placeholder="Ask a question about the scraped content..." />
+                    <button id="sendBtn" class="send-btn">Send</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentUrl = '';
+
+        document.getElementById('scrapeBtn').addEventListener('click', scrapeWebsite);
+        document.getElementById('urlInput').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                scrapeWebsite();
+            }
+        });
+
+        document.getElementById('sendBtn').addEventListener('click', sendMessage);
+        document.getElementById('chatInput').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        async function scrapeWebsite() {
+            const url = document.getElementById('urlInput').value.trim();
+            if (!url) {
+                showError('Please enter a URL');
+                return;
+            }
+
+            const scrapeBtn = document.getElementById('scrapeBtn');
+            const loading = document.getElementById('loading');
+            const resultSection = document.getElementById('resultSection');
+            const chatSection = document.getElementById('chatSection');
+            const error = document.getElementById('error');
+
+            // Reset UI
+            error.style.display = 'none';
+            resultSection.style.display = 'none';
+            chatSection.style.display = 'none';
+            loading.style.display = 'block';
+            scrapeBtn.disabled = true;
+
+            try {
+                const response = await fetch('/api/scrape', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ url: url })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    currentUrl = data.url;
+
+                    // Update result section
+                    document.getElementById('resultTitle').textContent = data.title;
+                    document.getElementById('wordCount').textContent = `${data.wordCount} words`;
+                    document.getElementById('linksCount').textContent = `${data.linksCount} links`;
+                    document.getElementById('summary').textContent = data.summary;
+
+                    // Show sections
+                    resultSection.style.display = 'block';
+                    chatSection.style.display = 'flex';
+
+                    // Clear chat messages except welcome message
+                    const chatMessages = document.getElementById('chatMessages');
+                    chatMessages.innerHTML = `
+                        <div class="message ai-message">
+                            Hi! I can answer questions about the content from "${data.title}". What would you like to know?
+                        </div>
+                    `;
+                } else {
+                    showError(data.error || 'Failed to scrape website');
+                }
+            } catch (err) {
+                showError('Network error: ' + err.message);
+            } finally {
+                loading.style.display = 'none';
+                scrapeBtn.disabled = false;
+            }
+        }
+
+        async function sendMessage() {
+            const message = document.getElementById('chatInput').value.trim();
+            if (!message || !currentUrl) return;
+
+            const chatMessages = document.getElementById('chatMessages');
+            const sendBtn = document.getElementById('sendBtn');
+            const chatInput = document.getElementById('chatInput');
+
+            // Add user message
+            addMessage(message, 'user');
+            chatInput.value = '';
+            sendBtn.disabled = true;
+
+            // Add thinking indicator
+            const thinkingDiv = document.createElement('div');
+            thinkingDiv.className = 'message ai-message';
+            thinkingDiv.innerHTML = '<em>🤖 AI is thinking...</em>';
+            chatMessages.appendChild(thinkingDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            try {
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        message: message,
+                        url: currentUrl
+                    })
+                });
+
+                const data = await response.json();
+
+                // Remove thinking indicator
+                chatMessages.removeChild(thinkingDiv);
+
+                if (data.success) {
+                    addMessage(data.response, 'ai');
+                } else {
+                    addMessage('Sorry, I encountered an error: ' + data.error, 'ai');
+                }
+            } catch (err) {
+                chatMessages.removeChild(thinkingDiv);
+                addMessage('Network error: ' + err.message, 'ai');
+            } finally {
+                sendBtn.disabled = false;
+                chatInput.focus();
+            }
+        }
+
+        function addMessage(text, sender) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}-message`;
+            messageDiv.textContent = text;
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function showError(message) {
+            const error = document.getElementById('error');
+            error.textContent = message;
+            error.style.display = 'block';
+        }
+    </script>
+</body>
+
+</html>
